@@ -1,0 +1,46 @@
+# Personal notes (not for GitHub)
+CLAUDE.md
+CLAUDE.local.md
+history.md
+plan.md
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+instance/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Databases (local dev)
+*.sqlite3
+*.db
+
+# Uploads (local dev)
+uploads/
+
+# Node / frontend
+node_modules/
+client/dist/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

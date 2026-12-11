@@ -44,3 +44,6 @@ client/dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Personal learning notes
+mistakes/

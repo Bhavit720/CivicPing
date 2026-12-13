@@ -26,7 +26,7 @@ def seed_super_admin_role(db):
     )
 
     db.add(role)
-    db.flush()  # Generate the role ID without committing.
+    db.flush() 
 
     return role
 
@@ -62,13 +62,10 @@ def seed_admin(db, role):
 def run_seeds():
     with SessionLocal() as db:
         try:
-            # 1. Create or retrieve Super Admin role
             role = seed_super_admin_role(db)
 
-            # 2. Create initial admin user
             seed_admin(db, role)
 
-            # 3. Commit everything
             db.commit()
 
             print("Seeding completed successfully!")

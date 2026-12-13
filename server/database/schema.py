@@ -1,17 +1,11 @@
 from sqlalchemy import create_engine, MetaData, String, ForeignKey, Uuid, Boolean, DateTime, func, true
 from sqlalchemy.orm import DeclarativeBase, sessionmaker, Mapped, mapped_column
 from datetime import datetime
-from dotenv import load_dotenv
-from pathlib import Path
 import uuid
-import os
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-load_dotenv(BASE_DIR / ".env")
-database_url = os.getenv("DATABASE_URL")
+from envSettings import settings
+database_url = settings["DATABASE_URL"]
 if not database_url:
-    raise RuntimeError(f"DATABASE_URL is not set (looked in {BASE_DIR / '.env'})")
+    raise RuntimeError(f"DATABASE_URL is not set (looked in {__name__ / '.env'})")
 
 
 def get_connection():

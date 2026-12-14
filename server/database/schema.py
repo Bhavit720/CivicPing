@@ -2,14 +2,13 @@ from sqlalchemy import create_engine, MetaData, String, ForeignKey, Uuid, Boolea
 from sqlalchemy.orm import DeclarativeBase, sessionmaker, Mapped, mapped_column
 from datetime import datetime
 import uuid
-from envSettings import settings
+from ..envSettings import settings
+
 database_url = settings["DATABASE_URL"]
-if not database_url:
-    raise RuntimeError(f"DATABASE_URL is not set (looked in {__name__ / '.env'})")
 
 
 def get_connection():
-    return create_engine(database_url, echo=True)
+    return create_engine(database_url, echo=settings["DEBUG"])
 
 
 engine = get_connection()

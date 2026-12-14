@@ -1,15 +1,11 @@
 
 import os
-from pathlib import Path
 
-from dotenv import load_dotenv
 from sqlalchemy import select
 from werkzeug.security import generate_password_hash
 
-from schema import SessionLocal, Users, UserRole
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+# importing schema also imports envSettings, which loads server/.env
+from .schema import SessionLocal, Users, UserRole
 
 
 def seed_super_admin_role(db):

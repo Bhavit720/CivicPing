@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from .ValidationSchema.validationSchema import EnvironmentSchema
 
 
-BASE_DIR = Path(__file__).resolve().parents[2]
+BASE_DIR = Path(__file__).resolve().parent
 
 load_dotenv(BASE_DIR / ".env")
 

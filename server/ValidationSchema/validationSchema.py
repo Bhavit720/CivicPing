@@ -10,7 +10,7 @@ from marshmallow import (
     validates_schema,
 )
 
-from .errorHelpers import field_errors
+from ..utils.errorHelpers import field_errors
 
 
 class EnvironmentSchema(Schema):

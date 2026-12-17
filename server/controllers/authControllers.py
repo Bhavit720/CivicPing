@@ -1,7 +1,13 @@
-from flask import Blueprint,request
-from flask.views import MethodView
+from flask import Blueprint
 
-bpAuth = Blueprint("auth",__name__,url_prefix="/userMST")
+from ..middlewares.validationCheck import validationCheck
+from ..utils.responses import success_response
+from ..ValidationSchema.validationSchema import SignupSchema
 
-    
+bpAuth = Blueprint("auth", __name__, url_prefix="/userMST")
 
+
+@bpAuth.post("/signup")
+@validationCheck(SignupSchema())
+def user_MST_Create(data):
+    return success_response("Signup payload is valid.", status=200)

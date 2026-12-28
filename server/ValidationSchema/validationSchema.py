@@ -9,7 +9,7 @@ from marshmallow import (
     validates,
     validates_schema,
 )
-
+import re
 from ..utils.errorHelpers import field_errors
 
 
@@ -79,3 +79,32 @@ class SignupSchema(Schema):
     def drop_confirm(self, data, **kwargs):
         data.pop("confirm_password", None)
         return data
+
+
+class UserRoleSchema(Schema):
+    class Meta:
+        unknown = RAISE
+
+    name = fields.String(required=True,load_only=True,error_messages=field_errors("Name"),validate=validate.Length(50,"Name must be 1 - 50 Characters"))
+    code = fields.String(required=True,load_only=True,error_messages=field_errors("Code"),validate=validate.Length(30,"Code must be 1 - 30 Characters"))
+
+    @pre_load
+    def normalize(self,data):
+        if not isinstance(data,dict):
+            return data
+        data = dict(data)
+        for key in ("name","code"):
+            if isinstance(data.get(key),str):
+                data[key] = data[key].strip()
+        if isinstance(data.get("code"),str):
+            data["code"] = data["code"].upper()
+        return data
+
+    @validates("code")
+    def validate_code(self,value):
+        if re.match(r"[a-zA-Z0-9]+",value):
+            raise ValidationError("Code Must Contains alphabets and digits only")
+
+
+    
+    

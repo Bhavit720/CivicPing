@@ -85,26 +85,30 @@ class UserRoleSchema(Schema):
     class Meta:
         unknown = RAISE
 
-    name = fields.String(required=True,load_only=True,error_messages=field_errors("Name"),validate=validate.Length(50,"Name must be 1 - 50 Characters"))
-    code = fields.String(required=True,load_only=True,error_messages=field_errors("Code"),validate=validate.Length(30,"Code must be 1 - 30 Characters"))
+    name = fields.String(
+        required=True,
+        error_messages=field_errors("Name"),
+        validate=validate.Length(min=1, max=50, error="Name must be 1-50 characters."),
+    )
+    code = fields.String(
+        required=True,
+        error_messages=field_errors("Code"),
+        validate=validate.Length(min=1, max=30, error="Code must be 1-30 characters."),
+    )
 
     @pre_load
-    def normalize(self,data):
-        if not isinstance(data,dict):
+    def normalize(self, data, **kwargs):
+        if not isinstance(data, dict):
             return data
         data = dict(data)
-        for key in ("name","code"):
-            if isinstance(data.get(key),str):
+        for key in ("name", "code"):
+            if isinstance(data.get(key), str):
                 data[key] = data[key].strip()
-        if isinstance(data.get("code"),str):
+        if isinstance(data.get("code"), str):
             data["code"] = data["code"].upper()
         return data
 
     @validates("code")
-    def validate_code(self,value):
-        if re.match(r"[a-zA-Z0-9]+",value):
-            raise ValidationError("Code Must Contains alphabets and digits only")
-
-
-    
-    
+    def validate_code(self, value, **kwargs):
+        if not re.fullmatch(r"[A-Z0-9_]*", value):
+            raise ValidationError("Code may contain only letters, digits and underscores.")

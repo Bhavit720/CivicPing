@@ -1,6 +1,6 @@
 from flask import Flask
 from .envSettings import settings
-from .controllers import authControllers
+from .controllers import authControllers,userRoleControllers
 def create_app(test_config=None):
     app = Flask(__name__)
     app.config.from_mapping(
@@ -12,4 +12,5 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
     app.register_blueprint(authControllers.bpAuth)
+    app.register_blueprint(userRoleControllers.bpUserRoleMST)
     return app

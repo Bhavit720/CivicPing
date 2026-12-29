@@ -1,25 +1,35 @@
-from ..repositories import userRoleRepository
-from database.schema import SessionLocal
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
-from ..utils.responses import error_response
+
+from ..database.schema import SessionLocal
+from ..repositories.userRoleRepository import UserRoleRepository
+
+
+class DuplicateUserRoleError(Exception):
+    pass
+
+
 class UserRoleService:
-    def __init__(self,repository:userRoleRepository = userRoleRepository(),db:Session = SessionLocal()):
-        self.db = db.begin()
-        self.repo = repository
+    def __init__(self, repository: UserRoleRepository | None = None, session_factory=SessionLocal):
+        self.repo = repository or UserRoleRepository()
+        self.session_factory = session_factory
 
-    def create(self,data:dict) ->dict:
-        try:
-            name = data.get("name")
-            code = data.get("code")
-            existing_name = self.repo.find_by_name_first_one(name,self.db)
-            existing_code = self.repo.find_by_code_first_one(code,self.db)
+    def create(self, data: dict) -> dict:
+        with self.session_factory() as db:
+            existing_name = self.repo.find_by_name_first_one(data["name"], db)
+            existing_code = self.repo.find_by_code_first_one(data["code"], db)
             if existing_name or existing_code:
-                return error_response("Duplicate Name or Code",None,409)
-            data = self.repo.create(data,self.db)
-            self.db.flush()
-            return data
-        except IntegrityError as error:
-             error_response(error._message,None,409)
-        
+                raise DuplicateUserRoleError("Duplicate Name or Code")
 
+            user_role = self.repo.create(data, db)
+            try:
+                db.commit()
+            except IntegrityError as error:
+                db.rollback()
+                raise DuplicateUserRoleError("Duplicate Name or Code") from error
+
+            return {
+                "id": str(user_role.id),
+                "name": user_role.name,
+                "code": user_role.code,
+                "is_active": user_role.is_active,
+            }

@@ -1,0 +1,91 @@
+# User role create API: POST /userRoleMST/create
+# 1. Install the "REST Client" extension (humao.rest-client) in VS Code.
+# 2. Start the server from the project root:  flask --app server run
+# 3. Click "Send Request" above any request.
+# Run them top to bottom: the duplicate cases need request 1 to exist.
+
+@url = http://127.0.0.1:5000/userRoleMST/create
+
+
+### 1. Created, input gets trimmed and uppercased -> 201 (409 if it already exists)
+POST {{url}}
+Content-Type: application/json
+
+{"name": "  Resident  ", "code": "resident"}
+
+
+### 2. Same name and code -> 409
+POST {{url}}
+Content-Type: application/json
+
+{"name": "Resident", "code": "RESIDENT"}
+
+
+### 3. Same name, new code -> 409
+POST {{url}}
+Content-Type: application/json
+
+{"name": "Resident", "code": "OTHER_CODE"}
+
+
+### 4. New name, same code in another case -> 409
+POST {{url}}
+Content-Type: application/json
+
+{"name": "Other Name", "code": "Resident"}
+
+
+### 5. Body is not JSON -> 400
+POST {{url}}
+Content-Type: application/json
+
+hello
+
+
+### 6. Name missing -> 422
+POST {{url}}
+Content-Type: application/json
+
+{"code": "TEST"}
+
+
+### 7. Code missing -> 422
+POST {{url}}
+Content-Type: application/json
+
+{"name": "Test"}
+
+
+### 8. Name is only spaces -> 422
+POST {{url}}
+Content-Type: application/json
+
+{"name": "   ", "code": "TEST"}
+
+
+### 9. Name is 51 characters -> 422
+POST {{url}}
+Content-Type: application/json
+
+{"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "code": "TEST"}
+
+
+### 10. Code is 31 characters -> 422
+POST {{url}}
+Content-Type: application/json
+
+{"name": "Test", "code": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}
+
+
+### 11. Code has a character that is not allowed -> 422
+POST {{url}}
+Content-Type: application/json
+
+{"name": "Test", "code": "a-b"}
+
+
+### 12. Unknown field -> 422
+POST {{url}}
+Content-Type: application/json
+
+{"name": "Test", "code": "TEST", "is_active": false}
